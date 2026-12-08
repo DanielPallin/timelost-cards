@@ -15,3 +15,23 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+<!-- BEGIN:project-description -->
+
+## Project stack
+
+Typescript, React, NextJS, tailwind4, Shopify, Supabase
+
+## Project description
+
+This is a "card collection shopify store" much like pokémon cards but with historic, occult, mythological and legendary creatures/figures.
+We sell cardpacks with 10 cards/pack, booster packs with 3cards from 3 different categories and 1 random card (total 10cards).
+The cards are organized in categories such as "Greek Pack, Nordic Pack, Occult Pack, Mesopotamian Pack etc." Read Database for specifics.
+
+<!-- END:project-description -->
+
+<!-- BEGIN:project-agent-rules -->
+
+
+
+<!-- END:project-agent-rules -->
