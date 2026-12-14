@@ -8,7 +8,7 @@ export default async function HomePage() {
     <main className="mx-auto max-w-6xl px-6 py-12">
       <section className="mb-12 text-center">
         <h1 className="text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
-          Mythical &amp; Legendary Collectibles
+          Time-lost Collectibles
         </h1>
         <p className="mt-4 text-slate-400">
           Discover rare cards featuring ancient gods, mythical beasts, and historical legends.
