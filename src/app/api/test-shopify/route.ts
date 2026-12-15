@@ -6,6 +6,10 @@ interface TestResponse {
   shop: {
     name: string;
   };
+  // Which Admin API permissions this app has been granted (read_products, write_products, ...)
+  currentAppInstallation: {
+    accessScopes: Array<{ handle: string }>;
+  };
   products: {
     nodes: Array<{
       id: string;
@@ -21,6 +25,11 @@ export async function GET() {
       query {
         shop {
           name
+        }
+        currentAppInstallation {
+          accessScopes {
+            handle
+          }
         }
         products(first: 10) {
           nodes {
