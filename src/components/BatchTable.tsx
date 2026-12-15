@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useTransition } from "react";
+import { applyPriceChange, type ApplyResult } from "@/app/admin/batch/actions";
 import type { AdminProduct } from "@/lib/admin-products";
 import {
   parseHundredths,
@@ -69,6 +70,9 @@ export function BatchTable({ products, currencyCode }: BatchTableProps) {
   const [mode, setMode] = useState<PriceMode>("percent");
   const [value, setValue] = useState("");
   const [rounding, setRounding] = useState<PriceRounding>("cents");
+  const [confirming, setConfirming] = useState(false);
+  const [result, setResult] = useState<ApplyResult | null>(null);
+  const [isPending, startTransition] = useTransition();
 
   const allSelected = products.length > 0 && selected.size === products.length;
   const someSelected = selected.size > 0 && !allSelected;
@@ -83,7 +87,44 @@ export function BatchTable({ products, currencyCode }: BatchTableProps) {
     [selectedProducts, mode, value, rounding],
   );
 
+  const changingProducts = useMemo(
+    () => new Set(preview.rows.filter((r) => r.status === "change").map((r) => r.productId)).size,
+    [preview],
+  );
+  const canApply =
+    selected.size > 0 && !preview.operationError && preview.counts.change > 0 && !isPending;
+
+  // Any edit cancels a pending confirmation and hides the last result.
+  function touch() {
+    setConfirming(false);
+    setResult(null);
+  }
+
+  function apply() {
+    startTransition(async () => {
+      try {
+        const response = await applyPriceChange({
+          productIds: [...selected],
+          operation: { mode, value, rounding },
+        });
+        setResult(response);
+        if (response.ok) {
+          // Start clean so the same change cannot be applied twice by accident.
+          setSelected(new Set());
+          setValue("");
+        }
+      } catch {
+        setResult({
+          ok: false,
+          error: "Something went wrong talking to the server. Check the log before trying again.",
+        });
+      }
+      setConfirming(false);
+    });
+  }
+
   function toggleOne(id: string) {
+    touch();
     setSelected((current) => {
       const next = new Set(current);
       if (next.has(id)) next.delete(id);
@@ -93,6 +134,7 @@ export function BatchTable({ products, currencyCode }: BatchTableProps) {
   }
 
   function toggleAll() {
+    touch();
     setSelected(allSelected ? new Set() : new Set(products.map((p) => p.id)));
   }
 
@@ -208,7 +250,15 @@ export function BatchTable({ products, currencyCode }: BatchTableProps) {
                 : `${selected.size} of ${products.length} selected`}
             </p>
             {selected.size > 0 ? (
-              <button type="button" className="btn btn-ghost" onClick={() => setSelected(new Set())}>
+              <button
+                type="button"
+                className="btn btn-ghost"
+                disabled={isPending}
+                onClick={() => {
+                  touch();
+                  setSelected(new Set());
+                }}
+              >
                 Clear selection
               </button>
             ) : null}
@@ -224,7 +274,11 @@ export function BatchTable({ products, currencyCode }: BatchTableProps) {
               id="price-mode"
               className="field"
               value={mode}
-              onChange={(e) => setMode(e.target.value as PriceMode)}
+              disabled={isPending}
+              onChange={(e) => {
+                touch();
+                setMode(e.target.value as PriceMode);
+              }}
             >
               <option value="percent">Change by percent (%)</option>
               <option value="amount">Change by amount ({currencyCode})</option>
@@ -243,7 +297,11 @@ export function BatchTable({ products, currencyCode }: BatchTableProps) {
               autoComplete="off"
               placeholder={VALUE_PLACEHOLDER[mode]}
               value={value}
-              onChange={(e) => setValue(e.target.value)}
+              disabled={isPending}
+              onChange={(e) => {
+                touch();
+                setValue(e.target.value);
+              }}
             />
           </div>
           <label className="flex cursor-pointer items-center gap-2 pb-2.5 text-sm text-ink-muted">
@@ -251,7 +309,11 @@ export function BatchTable({ products, currencyCode }: BatchTableProps) {
               type="checkbox"
               className="size-4 accent-crimson-500"
               checked={rounding === "whole"}
-              onChange={(e) => setRounding(e.target.checked ? "whole" : "cents")}
+              disabled={isPending}
+              onChange={(e) => {
+                touch();
+                setRounding(e.target.checked ? "whole" : "cents");
+              }}
             />
             Round to whole {currencyCode}
           </label>
@@ -326,13 +388,73 @@ export function BatchTable({ products, currencyCode }: BatchTableProps) {
           )}
         </div>
 
-        <div className="mt-6 flex flex-wrap items-center gap-4">
-          <button type="button" className="btn btn-primary" disabled>
-            Apply to Shopify
-          </button>
-          <p className="text-xs text-ink-dim">
-            Applying and logging come in the next step. Nothing is changed in Shopify yet.
-          </p>
+        <div className="mt-6 flex flex-wrap items-center gap-4" aria-busy={isPending}>
+          {confirming ? (
+            <>
+              <p className="text-sm text-ink">
+                This changes {preview.counts.change} {preview.counts.change === 1 ? "price" : "prices"} on{" "}
+                {changingProducts} {changingProducts === 1 ? "product" : "products"} in your live Shopify store.
+              </p>
+              <button type="button" className="btn btn-primary" disabled={isPending} onClick={apply}>
+                {isPending ? "Applying…" : "Yes, apply now"}
+              </button>
+              <button type="button" className="btn btn-ghost" disabled={isPending} onClick={() => setConfirming(false)}>
+                Cancel
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                className="btn btn-primary"
+                disabled={!canApply}
+                onClick={() => setConfirming(true)}
+              >
+                Apply to Shopify
+              </button>
+              <p className="text-xs text-ink-dim">
+                {canApply
+                  ? "You will be asked to confirm. Every change is written to the log."
+                  : "Select products and enter a value to enable this button."}
+              </p>
+            </>
+          )}
+        </div>
+
+        <div role="status" aria-live="polite">
+          {result === null ? null : result.ok ? (
+            <div className="mt-6 rounded-card border border-line-strong bg-night px-5 py-4">
+              <p className="font-display text-2xl text-ink">
+                {result.status === "completed"
+                  ? "All changes applied"
+                  : result.status === "partial"
+                    ? "Finished, but some changes failed"
+                    : "No changes could be applied"}
+              </p>
+              <p className="mt-1 text-sm text-ink-muted">
+                <span className="text-ink">{result.counts.ok}</span> changed
+                {" · "}
+                <span className={result.counts.failed > 0 ? "text-crimson-300" : "text-ink"}>
+                  {result.counts.failed}
+                </span>{" "}
+                failed
+                {" · "}
+                <span className="text-ink">{result.counts.skipped}</span> skipped
+              </p>
+              {result.logProblems > 0 ? (
+                <p className="mt-2 text-sm text-crimson-300">
+                  {result.logProblems} log {result.logProblems === 1 ? "entry" : "entries"} could not be
+                  saved. Check the batch_log_entries table in Supabase.
+                </p>
+              ) : null}
+              <p className="mt-2 text-xs text-ink-dim">
+                Run {result.runId}. The log page is coming soon; until then the run is in Supabase
+                under batch_runs and batch_log_entries.
+              </p>
+            </div>
+          ) : (
+            <p className="mt-6 text-sm text-crimson-300">{result.error}</p>
+          )}
         </div>
       </section>
     </>
