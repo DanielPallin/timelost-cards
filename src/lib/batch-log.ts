@@ -5,7 +5,13 @@
 
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 
-export type BatchOperation = "price" | "inventory" | "category";
+export type BatchOperation =
+  | "price"
+  | "inventory"
+  | "category"
+  | "product_update"
+  | "product_create"
+  | "product_delete";
 export type RunResultStatus = "completed" | "partial" | "failed";
 export type EntryStatus = "ok" | "failed" | "skipped";
 
@@ -20,7 +26,7 @@ export interface NewLogEntry {
   productTitle: string | null;
   variantId: string | null;
   variantTitle: string | null;
-  field: string; // "price", later "inventory", "productType", ...
+  field: string; // "price", "inventory", "title", "productType", "tags", "status", ...
   oldValue: string | null;
   newValue: string | null;
   status: EntryStatus;

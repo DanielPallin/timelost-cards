@@ -37,6 +37,12 @@ export function operationLabel(operation: string): string {
       return "Stock change";
     case "category":
       return "Category move";
+    case "product_update":
+      return "Product edit";
+    case "product_create":
+      return "Product created";
+    case "product_delete":
+      return "Product deleted";
     default:
       return operation;
   }
@@ -59,6 +65,9 @@ export function describeRun(operation: string, params: Record<string, unknown>):
     else if (mode === "set") parts.push(`Set to ${value}`);
     else parts.push(JSON.stringify(params).slice(0, 80));
     if (params.rounding === "whole") parts[0] += ", rounded to whole";
+  } else if (operation === "product_update") {
+    const fields = Array.isArray(params.fields) ? params.fields.map(String) : [];
+    parts.push(fields.length > 0 ? `Edited ${fields.join(", ")}` : "Edited product");
   } else if (operation === "inventory") {
     const value = typeof params.value === "string" ? params.value : String(params.value ?? "");
     if (params.mode === "set") parts.push(`Set stock to ${value}`);

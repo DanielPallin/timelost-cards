@@ -75,7 +75,7 @@ create table if not exists public.batch_runs (
   finished_at    timestamptz,
   actor_id       uuid references auth.users (id) on delete set null,
   actor_email    text,                       -- copied, so the log survives user deletion
-  operation      text not null check (operation in ('price', 'inventory', 'category')),
+  operation      text not null check (operation in ('price', 'inventory', 'category', 'product_update', 'product_create', 'product_delete')),
   params         jsonb not null default '{}'::jsonb,   -- what the admin chose, e.g. {"mode":"percent","value":-10}
   status         text not null default 'running'
                    check (status in ('running', 'completed', 'partial', 'failed')),
@@ -87,6 +87,13 @@ create table if not exists public.batch_runs (
 );
 
 create index if not exists batch_runs_created_at_idx on public.batch_runs (created_at desc);
+
+-- Added later: product edits, creates and deletes are logged too. On an
+-- existing database the table already exists, so its check is replaced here
+-- (safe to run more than once).
+alter table public.batch_runs drop constraint if exists batch_runs_operation_check;
+alter table public.batch_runs add constraint batch_runs_operation_check
+  check (operation in ('price', 'inventory', 'category', 'product_update', 'product_create', 'product_delete'));
 
 
 -- -----------------------------------------------------------------------------
