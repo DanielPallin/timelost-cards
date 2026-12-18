@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
 import { applyPriceChange, type ApplyResult } from "@/app/admin/actions";
+import { StockPanel } from "@/components/StockPanel";
 import type { AdminProduct } from "@/lib/admin-products";
 import {
   parseHundredths,
@@ -73,6 +74,7 @@ export function BatchTable({ products, currencyCode }: BatchTableProps) {
   const [rounding, setRounding] = useState<PriceRounding>("cents");
   const [confirming, setConfirming] = useState(false);
   const [result, setResult] = useState<ApplyResult | null>(null);
+  const [selectionChanges, setSelectionChanges] = useState(0);
   const [isPending, startTransition] = useTransition();
 
   const allSelected = products.length > 0 && selected.size === products.length;
@@ -101,6 +103,12 @@ export function BatchTable({ products, currencyCode }: BatchTableProps) {
     setResult(null);
   }
 
+  // Same, for the stock panel below, whenever the selection is changed by hand.
+  function selectionChanged() {
+    touch();
+    setSelectionChanges((n) => n + 1);
+  }
+
   function apply() {
     startTransition(async () => {
       try {
@@ -125,7 +133,7 @@ export function BatchTable({ products, currencyCode }: BatchTableProps) {
   }
 
   function toggleOne(id: string) {
-    touch();
+    selectionChanged();
     setSelected((current) => {
       const next = new Set(current);
       if (next.has(id)) next.delete(id);
@@ -135,7 +143,7 @@ export function BatchTable({ products, currencyCode }: BatchTableProps) {
   }
 
   function toggleAll() {
-    touch();
+    selectionChanged();
     setSelected(allSelected ? new Set() : new Set(products.map((p) => p.id)));
   }
 
@@ -256,7 +264,7 @@ export function BatchTable({ products, currencyCode }: BatchTableProps) {
                 className="btn btn-ghost"
                 disabled={isPending}
                 onClick={() => {
-                  touch();
+                  selectionChanged();
                   setSelected(new Set());
                 }}
               >
@@ -462,6 +470,13 @@ export function BatchTable({ products, currencyCode }: BatchTableProps) {
           )}
         </div>
       </section>
+
+      <StockPanel
+        products={selectedProducts}
+        totalCount={products.length}
+        onApplied={() => setSelected(new Set())}
+        resetSignal={selectionChanges}
+      />
     </>
   );
 }
