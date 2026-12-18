@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Inter } from "next/font/google";
 import Link from "next/link";
 import { signOut } from "@/app/login/actions";
+import { GtmNoScript, GtmScript } from "@/components/GoogleTagManager";
 import { getAdminUser } from "@/lib/auth";
 import "./globals.css";
 
@@ -60,6 +61,8 @@ export default async function RootLayout({
   return (
     <html lang="en" className={`${displayFont.variable} ${bodyFont.variable}`}>
       <body className="flex min-h-dvh flex-col">
+        <GtmNoScript />
+        <GtmScript />
         <a
           href="#content"
           className="btn btn-primary sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[70]"
