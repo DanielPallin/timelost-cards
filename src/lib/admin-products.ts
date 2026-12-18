@@ -226,3 +226,62 @@ export async function getProductTypes(): Promise<string[]> {
     return [];
   }
 }
+
+export interface AdminProductImage {
+  id: string;
+  alt: string | null;
+  /** UPLOADED, PROCESSING, READY or FAILED. Shopify prepares new pictures in the background. */
+  status: string;
+  /** Null while Shopify is still processing the picture, and for media that is not a picture. */
+  url: string | null;
+  type: string; // IMAGE, VIDEO, EXTERNAL_VIDEO or MODEL_3D
+}
+
+const PRODUCT_MEDIA_QUERY = `
+  query AdminProductMedia($id: ID!) {
+    product(id: $id) {
+      id
+      media(first: 50) {
+        nodes {
+          id
+          alt
+          status
+          mediaContentType
+          preview {
+            image {
+              url
+            }
+          }
+        }
+      }
+    }
+  }
+`;
+
+interface ProductMediaResponse {
+  product: {
+    id: string;
+    media: {
+      nodes: Array<{
+        id: string;
+        alt: string | null;
+        status: string;
+        mediaContentType: string;
+        preview: { image: { url: string } | null } | null;
+      }>;
+    };
+  } | null;
+}
+
+/** The first 50 pictures of a product, in the order the store shows them. Null when the product does not exist. */
+export async function getProductMedia(id: string): Promise<AdminProductImage[] | null> {
+  const data = await shopifyAdminFetch<ProductMediaResponse>(PRODUCT_MEDIA_QUERY, { id });
+  if (!data.product) return null;
+  return data.product.media.nodes.map((node) => ({
+    id: node.id,
+    alt: node.alt,
+    status: node.status,
+    url: node.preview?.image?.url ?? null,
+    type: node.mediaContentType,
+  }));
+}

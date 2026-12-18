@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { DeleteProductPanel } from "@/components/DeleteProductPanel";
 import { ProductEditForm } from "@/components/ProductEditForm";
-import { getAdminProduct, getProductTypes } from "@/lib/admin-products";
+import { ProductImagesPanel } from "@/components/ProductImagesPanel";
+import { getAdminProduct, getProductMedia, getProductTypes, type AdminProductImage } from "@/lib/admin-products";
 import { requireAdmin } from "@/lib/auth";
 import { isProductStatus } from "@/lib/product-edit";
 
@@ -12,6 +13,9 @@ export const metadata: Metadata = {
   title: "Edit product",
   robots: { index: false, follow: false },
 };
+
+// Server actions on this page may call Shopify many times (up to 100 products per batch).
+export const maxDuration = 60;
 
 /** "mystore.myshopify.com" -> link to the same product in the Shopify admin. */
 function shopifyAdminUrl(numericId: string): string | null {
@@ -30,11 +34,14 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
 
   let product;
   let productTypes: string[] = [];
+  let images: AdminProductImage[] | null = null;
   let errorMessage: string | null = null;
   try {
-    [product, productTypes] = await Promise.all([
+    [product, productTypes, images] = await Promise.all([
       getAdminProduct(`gid://shopify/Product/${numericId}`),
       getProductTypes(),
+      // Editing still works when only the pictures fail to load.
+      getProductMedia(`gid://shopify/Product/${numericId}`).catch(() => null),
     ]);
   } catch (error) {
     errorMessage = error instanceof Error ? error.message : "Unknown error";
@@ -81,6 +88,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
             knownCategories={productTypes}
             shopifyAdminUrl={shopifyAdminUrl(numericId)}
           />
+          <ProductImagesPanel productId={product.id} images={images} />
           <DeleteProductPanel productId={product.id} title={product.title} />
         </>
       )}
