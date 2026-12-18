@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
 import { applyPriceChange, type ApplyResult } from "@/app/admin/batch/actions";
 import type { AdminProduct } from "@/lib/admin-products";
@@ -447,9 +448,13 @@ export function BatchTable({ products, currencyCode }: BatchTableProps) {
                   saved. Check the batch_log_entries table in Supabase.
                 </p>
               ) : null}
-              <p className="mt-2 text-xs text-ink-dim">
-                Run {result.runId}. The log page is coming soon; until then the run is in Supabase
-                under batch_runs and batch_log_entries.
+              <p className="mt-3 text-sm">
+                <Link
+                  href={`/logs/${result.runId}`}
+                  className="text-crimson-300 underline underline-offset-4 hover:text-crimson-200"
+                >
+                  See exactly what happened in the log
+                </Link>
               </p>
             </div>
           ) : (
