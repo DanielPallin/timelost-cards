@@ -26,8 +26,8 @@ export interface FieldChange {
   newValue: string;
 }
 
-const MAX_TEXT = 255; // Shopify's limit for titles, product types and single tags
-const MAX_TAGS = 250;
+export const MAX_TEXT = 255; // Shopify's limit for titles, product types and single tags
+export const MAX_TAGS = 250;
 
 export function isProductStatus(value: unknown): value is ProductStatus {
   return typeof value === "string" && (PRODUCT_STATUSES as readonly string[]).includes(value);

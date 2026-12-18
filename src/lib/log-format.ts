@@ -51,6 +51,22 @@ function signed(value: string): string {
   return /^[+-]/.test(trimmed) ? trimmed : `+${trimmed}`;
 }
 
+function pictureActionLabel(action: unknown): string | null {
+  if (action === "add_url") return "Added a picture from a web address";
+  if (action === "upload") return "Uploaded a picture";
+  if (action === "remove") return "Removed a picture";
+  return null;
+}
+
+function batchKindLabel(kind: unknown, value: unknown): string | null {
+  const text = typeof value === "string" ? (value.length > 60 ? `${value.slice(0, 59)}…` : value) : "";
+  if (kind === "category") return `Moved to "${text}"`;
+  if (kind === "tags_add") return `Added tag "${text}"`;
+  if (kind === "tags_remove") return `Removed tag "${text}"`;
+  if (kind === "status") return `Set status to ${text}`;
+  return null;
+}
+
 /** One line saying what the admin asked for, e.g. "+10%, rounded to whole · 12 products". */
 export function describeRun(operation: string, params: Record<string, unknown>): string {
   const parts: string[] = [];
@@ -63,9 +79,13 @@ export function describeRun(operation: string, params: Record<string, unknown>):
     else if (mode === "set") parts.push(`Set to ${value}`);
     else parts.push(JSON.stringify(params).slice(0, 80));
     if (params.rounding === "whole") parts[0] += ", rounded to whole";
+  } else if (operation === "category" || (operation === "product_update" && typeof params.kind === "string")) {
+    parts.push(batchKindLabel(params.kind, params.value) ?? JSON.stringify(params).slice(0, 80));
   } else if (operation === "product_update") {
     const fields = Array.isArray(params.fields) ? params.fields.map(String) : [];
-    parts.push(fields.length > 0 ? `Edited ${fields.join(", ")}` : "Edited product");
+    const picture = pictureActionLabel(params.action);
+    if (picture) parts.push(picture);
+    else parts.push(fields.length > 0 ? `Edited ${fields.join(", ")}` : "Edited product");
   } else if (operation === "product_create") {
     const title = typeof params.title === "string" ? params.title : "";
     const price = typeof params.price === "string" ? ` at ${params.price}` : "";

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
 import { applyPriceChange, type ApplyResult } from "@/app/admin/actions";
+import { ProductBatchPanel } from "@/components/ProductBatchPanel";
 import { StockPanel } from "@/components/StockPanel";
 import type { AdminProduct } from "@/lib/admin-products";
 import {
@@ -485,6 +486,14 @@ export function BatchTable({ products, currencyCode }: BatchTableProps) {
 
       <StockPanel
         products={selectedProducts}
+        totalCount={products.length}
+        onApplied={() => setSelected(new Set())}
+        resetSignal={selectionChanges}
+      />
+
+      <ProductBatchPanel
+        products={selectedProducts}
+        allProducts={products}
         totalCount={products.length}
         onApplied={() => setSelected(new Set())}
         resetSignal={selectionChanges}
