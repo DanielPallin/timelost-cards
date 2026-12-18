@@ -44,15 +44,20 @@ export default async function AdminControlPanelPage({
 
   return (
     <main className="mx-auto max-w-6xl px-6 py-14">
-      <header className="mb-10">
-        <p className="eyebrow">Admin</p>
-        <h1 className="mt-3 font-display text-5xl font-semibold tracking-tight text-ink">
-          Admin Control Panel
-        </h1>
-        <p className="mt-4 max-w-2xl text-ink-muted">
-          Every product in the store, straight from Shopify. Tick the products you want to change,
-          then preview a price change before anything is applied.
-        </p>
+      <header className="mb-10 flex flex-wrap items-end justify-between gap-6">
+        <div>
+          <p className="eyebrow">Admin</p>
+          <h1 className="mt-3 font-display text-5xl font-semibold tracking-tight text-ink">
+            Admin Control Panel
+          </h1>
+          <p className="mt-4 max-w-2xl text-ink-muted">
+            Every product in the store, straight from Shopify. Tick the products you want to change,
+            then preview a price change before anything is applied.
+          </p>
+        </div>
+        <Link href="/admin/products/new" className="btn btn-primary">
+          Add product
+        </Link>
       </header>
 
       {deletedRunId ? (
@@ -111,7 +116,7 @@ export default async function AdminControlPanelPage({
           {products.length === 0 ? (
             <div className="rounded-card border border-dashed border-line-strong px-6 py-16 text-center">
               <p className="font-display text-2xl text-ink">No products yet</p>
-              <p className="mt-2 text-sm text-ink-muted">Add products in the Shopify admin first.</p>
+              <p className="mt-2 text-sm text-ink-muted">Use the Add product button to create the first one.</p>
             </div>
           ) : (
             <BatchTable products={products} currencyCode={catalog.currencyCode} />

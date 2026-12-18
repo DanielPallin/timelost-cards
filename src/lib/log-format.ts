@@ -66,6 +66,10 @@ export function describeRun(operation: string, params: Record<string, unknown>):
   } else if (operation === "product_update") {
     const fields = Array.isArray(params.fields) ? params.fields.map(String) : [];
     parts.push(fields.length > 0 ? `Edited ${fields.join(", ")}` : "Edited product");
+  } else if (operation === "product_create") {
+    const title = typeof params.title === "string" ? params.title : "";
+    const price = typeof params.price === "string" ? ` at ${params.price}` : "";
+    parts.push(title ? `Created "${title.length > 60 ? `${title.slice(0, 59)}…` : title}"${price}` : "Created product");
   } else if (operation === "product_delete") {
     const title = typeof params.title === "string" ? params.title : "";
     parts.push(title ? `Deleted "${title.length > 60 ? `${title.slice(0, 59)}…` : title}"` : "Deleted product");
