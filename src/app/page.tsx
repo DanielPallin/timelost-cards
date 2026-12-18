@@ -108,6 +108,57 @@ export default async function HomePage() {
         )}
       </section>
 
+      <section aria-labelledby="digital-heading" className="mx-auto mt-24 max-w-6xl px-6">
+        <div className="relative overflow-hidden rounded-card border border-gold-500/40 bg-gradient-to-br from-oxblood-900 via-surface to-void px-6 py-12 sm:px-12">
+          <div
+            className="pointer-events-none absolute -top-24 -right-24 size-80 rounded-full bg-gold-400/10 blur-3xl"
+            aria-hidden="true"
+          />
+          <div className="relative grid items-center gap-10 md:grid-cols-[1.5fr_1fr]">
+            <div>
+              <p className="eyebrow">Digital companion</p>
+              <h2
+                id="digital-heading"
+                className="mt-3 font-display text-4xl font-semibold text-ink sm:text-5xl"
+              >
+                Test the game digitally and <span className="text-gold-300">build test-decks</span>
+              </h2>
+              <p className="mt-4 max-w-xl text-ink-muted">
+                Take your cards online. Browse the full library, keep track of what you own and try
+                out deck ideas, no pack required.
+              </p>
+              <ul className="mt-6 flex flex-wrap gap-2 text-xs text-ink-muted">
+                {["Full card library", "Collection tracker", "Test decks"].map((label) => (
+                  <li key={label} className="rounded-full border border-line-strong bg-surface/60 px-3 py-1">
+                    {label}
+                  </li>
+                ))}
+              </ul>
+              <a
+                href="https://time-lost-sagas.vercel.app"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-primary mt-8"
+              >
+                Enter the digital game <span aria-hidden="true">&#8599;</span>
+                <span className="sr-only">(opens in a new tab)</span>
+              </a>
+              <p className="mt-3 text-xs text-ink-dim">time-lost-sagas.vercel.app</p>
+            </div>
+
+            <div className="group hidden justify-center md:flex" aria-hidden="true">
+              <div className="relative h-56 w-40">
+                <div className="absolute inset-0 -translate-x-10 -rotate-12 rounded-xl border border-gold-500/50 bg-gradient-to-b from-oxblood-700 to-oxblood-900 shadow-xl motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:-translate-x-14 motion-safe:group-hover:-rotate-[16deg]" />
+                <div className="absolute inset-0 translate-x-10 rotate-12 rounded-xl border border-gold-500/50 bg-gradient-to-b from-oxblood-700 to-oxblood-900 shadow-xl motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:translate-x-14 motion-safe:group-hover:rotate-[16deg]" />
+                <div className="absolute inset-0 flex items-center justify-center rounded-xl border border-gold-400 bg-gradient-to-b from-oxblood-500 to-oxblood-900 shadow-2xl motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:-translate-y-2">
+                  <span className="font-display text-5xl text-gold-300">&#9670;</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section
         id="how-it-works"
         aria-labelledby="how-heading"
