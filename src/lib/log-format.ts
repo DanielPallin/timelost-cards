@@ -1,6 +1,4 @@
-// src/lib/log-format.ts
-// Pure helpers for showing the log (no database, no React). Used by /logs and
-// /logs/[runId].
+// Pure helpers for showing the log (no database, no React).
 
 const TIME_FORMAT = new Intl.DateTimeFormat("sv-SE", {
   timeZone: "Europe/Stockholm",

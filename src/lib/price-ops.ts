@@ -1,10 +1,5 @@
-// src/lib/price-ops.ts
-// Pure price-change maths for the Batch Admin tool. No network, no React, no
-// server-only imports, so the browser can use it for the live preview and the
-// server can run the very same function again before it writes to Shopify.
-//
-// All money is handled as whole "hundredths" (149.00 -> 14900) so we never get
-// floating-point surprises like 0.1 + 0.2.
+// Pure price maths (no network, no React), so the browser preview and the server run the same function.
+// Money is handled as whole hundredths (149.00 -> 14900) to avoid floating-point errors.
 
 export type PriceMode = "set" | "percent" | "amount";
 export type PriceRounding = "cents" | "whole";

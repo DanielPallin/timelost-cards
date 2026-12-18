@@ -24,7 +24,6 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
   await connection();
 
   const { id: numericId } = await params;
-  // Admins only (checked first, so strangers learn nothing).
   await requireAdmin(/^\d{1,20}$/.test(numericId) ? `/admin/products/${numericId}` : "/admin");
   if (!/^\d{1,20}$/.test(numericId)) notFound();
 

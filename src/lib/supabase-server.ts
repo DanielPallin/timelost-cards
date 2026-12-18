@@ -2,12 +2,8 @@ import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { hardenCookieOptions } from "@/lib/supabase-cookies";
 
-// SERVER ONLY. A Supabase client that acts as the SIGNED-IN USER (it reads the
-// session from the request cookies and uses the publishable key, so Row Level
-// Security applies). Do not confuse it with supabase-admin.ts, which uses the
-// secret key and bypasses RLS.
-//
-// Create a new one for every request; never keep it in a module-level variable.
+// Server-only. Acts as the signed-in user (session from the request cookies, publishable
+// key, so Row Level Security applies). Create one per request, never a module-level one.
 
 export async function createSupabaseServerClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;

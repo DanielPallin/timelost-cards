@@ -36,7 +36,6 @@ export default async function RunDetailsPage({
 
   const { runId } = await params;
 
-  // Admins only (checked before anything else, so strangers learn nothing).
   await requireAdmin(UUID.test(runId) ? `/logs/${runId}` : "/logs");
   if (!UUID.test(runId)) notFound();
 

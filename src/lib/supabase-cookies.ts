@@ -1,8 +1,5 @@
-// Shared rules for the login (session) cookies. Used by the proxy and by the
-// server-side Supabase client so both set them the same way.
-//
-// Supabase stores the session in cookies called "sb-<project>-auth-token"
-// (long values are split into ".0", ".1", ...).
+// Session-cookie rules shared by the proxy and the server client. Supabase stores the session
+// in "sb-<project>-auth-token" cookies (long values are split into ".0", ".1", ...).
 
 /** Sessions last 7 days. (Supabase's own default is more than a year.) */
 const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 7;

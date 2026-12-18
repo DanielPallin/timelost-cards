@@ -1,8 +1,7 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
-// SERVER ONLY. This client uses the SECRET key, which bypasses Row Level Security.
-// Never import this file from a Client Component, and never put the secret key in a
-// variable that starts with NEXT_PUBLIC_ (those are sent to the browser).
+// Server-only: uses the secret key, which bypasses Row Level Security.
+// Never import it from a Client Component or put the key in a NEXT_PUBLIC_ variable.
 
 let client: SupabaseClient | null = null;
 

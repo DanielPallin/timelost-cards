@@ -20,7 +20,6 @@ export default async function LoginPage({
   const { next } = await searchParams;
   const target = safeNextPath(Array.isArray(next) ? next[0] : next);
 
-  // Already signed in: no need to see the form again.
   if (await getAdminUser()) redirect(target);
 
   return (

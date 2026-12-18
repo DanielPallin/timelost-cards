@@ -83,7 +83,6 @@ export default async function RootLayout({
             </nav>
           </div>
 
-          {/* Admin bar: only rendered for a signed-in admin. */}
           {admin ? (
             <div className="border-t border-line bg-crimson-950/70">
               <nav

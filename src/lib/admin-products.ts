@@ -1,7 +1,4 @@
-// src/lib/admin-products.ts
-// Server-only loader for the Batch Admin tool. Unlike products.ts (storefront,
-// active products only) this returns every product in every status, with the
-// fields the batch operations need: price, stock, product type and tags.
+// Server-only loader for the admin panel: every product in every status, with the fields the batch and edit tools need.
 
 import { shopifyAdminFetch } from "@/lib/shopify-admin";
 
@@ -183,10 +180,6 @@ export async function getAdminCatalog(): Promise<AdminCatalog> {
 
   return { currencyCode, products, truncated };
 }
-
-// ---------------------------------------------------------------------------
-// One product (for the edit page) and the categories already in use
-// ---------------------------------------------------------------------------
 
 export interface AdminProductDetails {
   id: string;

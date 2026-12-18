@@ -1,4 +1,3 @@
-// SERVER ONLY. Shared by the batch actions.
 import { shopifyAdminFetch } from "@/lib/shopify-admin";
 
 /**

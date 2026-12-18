@@ -1,5 +1,3 @@
-// src/lib/shopify-admin.ts
-
 interface TokenCache {
   accessToken: string;
   expiresAt: number;

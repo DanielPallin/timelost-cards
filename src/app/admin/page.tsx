@@ -13,8 +13,7 @@ export default async function AdminControlPanelPage() {
   // Wait for a real request, so the build never tries to call Shopify.
   await connection();
 
-  // Only a signed-in admin gets past this line. (The proxy already redirects
-  // visitors without a session; this is the check that actually protects.)
+  // The proxy only redirects visitors without a session; this check enforces the admin role.
   await requireAdmin("/admin");
 
   let catalog: Awaited<ReturnType<typeof getAdminCatalog>> | null = null;

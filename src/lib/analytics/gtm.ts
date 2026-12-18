@@ -1,4 +1,3 @@
-// src/lib/gtm.ts
 export interface DataLayerEvent {
   event: string;
   ecommerce?: Record<string, unknown>;

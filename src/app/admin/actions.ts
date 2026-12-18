@@ -1,13 +1,7 @@
 "use server";
 
-// Server action behind the "Apply to Shopify" button.
-//
-// Order of work (this order is the point):
-//   1. check the request, 2. read FRESH data from Shopify, 3. recalculate the
-//   prices here on the server (the browser's preview is never trusted),
-//   4. write the run to the log, 5. change Shopify one product at a time and
-//   log every variant right after, 6. close the run with its totals.
-// If the log cannot be written in step 4, nothing is changed in Shopify.
+// The browser's preview is never trusted: the server re-reads Shopify, recalculates the prices,
+// and writes the run to the log before it changes anything.
 
 import { revalidatePath } from "next/cache";
 import { getAdminCatalog } from "@/lib/admin-products";
@@ -54,10 +48,6 @@ function parseRequest(input: unknown): { productIds: string[]; operation: PriceO
 
   return { productIds: [...new Set(productIds as string[])], operation: { mode, value, rounding } };
 }
-
-// ---------------------------------------------------------------------------
-// Shopify: change the prices of several variants of ONE product
-// ---------------------------------------------------------------------------
 
 const UPDATE_PRICES = `
   mutation UpdateVariantPrices($productId: ID!, $variants: [ProductVariantsBulkInput!]!) {
@@ -124,10 +114,6 @@ async function updateVariantPrices(
   }
 }
 
-// ---------------------------------------------------------------------------
-// Log entries
-// ---------------------------------------------------------------------------
-
 function entryForRow(seq: number, row: PricePreviewRow, outcome: VariantResult | undefined): NewLogEntry {
   const base = {
     seq,
@@ -154,14 +140,9 @@ function entryForRow(seq: number, row: PricePreviewRow, outcome: VariantResult |
   return { ...base, newValue: row.newPrice, status: "failed", error: outcome.error };
 }
 
-// ---------------------------------------------------------------------------
-// The action
-// ---------------------------------------------------------------------------
-
 export async function applyPriceChange(input: unknown): Promise<ApplyResult> {
-  // Server actions are public endpoints: anyone can POST to them, so the admin
-  // check happens here, every time. getVerifiedAdminUser asks Supabase Auth
-  // directly, so a signed-out session is refused immediately.
+  // Server actions are public endpoints, so the admin check is repeated here
+  // (getVerifiedAdminUser asks Supabase Auth directly).
   const admin = await getVerifiedAdminUser();
   if (!admin) {
     return { ok: false, error: "You are not signed in as admin (the session may have expired). Reload the page and sign in again. Nothing was changed." };
@@ -170,7 +151,6 @@ export async function applyPriceChange(input: unknown): Promise<ApplyResult> {
   const request = parseRequest(input);
   if (!request) return { ok: false, error: "The request was not valid. Nothing was changed." };
 
-  // 2. Fresh data from Shopify.
   let catalog;
   try {
     catalog = await getAdminCatalog();
@@ -186,14 +166,13 @@ export async function applyPriceChange(input: unknown): Promise<ApplyResult> {
   const unsupported = found.filter((p) => p.hasMoreVariants);
   const supported = found.filter((p) => !p.hasMoreVariants);
 
-  // 3. Recalculate on the server.
   const preview = previewPriceChange(supported, request.operation);
   if (preview.operationError) return { ok: false, error: preview.operationError };
   if (preview.counts.change === 0) {
     return { ok: false, error: "No prices would change, so nothing was applied." };
   }
 
-  // 4. Log first. If this fails we have not touched Shopify.
+  // Log first: if this fails, Shopify has not been touched.
   const totalItems = preview.rows.length + unsupported.length + missingIds.length;
   let runId: string;
   try {
@@ -208,7 +187,6 @@ export async function applyPriceChange(input: unknown): Promise<ApplyResult> {
     return { ok: false, error: `Could not write to the log, so nothing was changed in Shopify.${detail}` };
   }
 
-  // 5. Change Shopify one product at a time, logging right after each.
   const counts = { ok: 0, failed: 0, skipped: 0 };
   let logProblems = 0;
   let seq = 0;
@@ -271,7 +249,6 @@ export async function applyPriceChange(input: unknown): Promise<ApplyResult> {
     await record(rows.map((row) => entryForRow(++seq, row, outcomes.get(row.variantId))));
   }
 
-  // 6. Close the run.
   const status: RunResultStatus =
     counts.failed === 0 ? "completed" : counts.ok === 0 ? "failed" : "partial";
   const notes: string[] = [];

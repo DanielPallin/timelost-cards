@@ -42,7 +42,6 @@ export default async function HomePage() {
 
   return (
     <main>
-      {/* Hero */}
       <section className="mx-auto max-w-6xl px-6 pt-20 pb-16 text-center sm:pt-28">
         <p className="eyebrow">Collectible lore &middot; Gods, beasts &amp; legends</p>
         <h1 className="mt-5 font-display text-5xl font-semibold tracking-tight text-ink sm:text-7xl">
@@ -67,7 +66,6 @@ export default async function HomePage() {
         <span>&#9670;</span>
       </div>
 
-      {/* Featured */}
       <section aria-labelledby="featured-heading" className="mx-auto max-w-6xl px-6">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -110,7 +108,6 @@ export default async function HomePage() {
         )}
       </section>
 
-      {/* How it works */}
       <section
         id="how-it-works"
         aria-labelledby="how-heading"
@@ -133,7 +130,6 @@ export default async function HomePage() {
         </ol>
       </section>
 
-      {/* Rarity */}
       <section
         aria-labelledby="rarity-heading"
         className="mx-auto mt-24 max-w-6xl px-6"
@@ -159,7 +155,6 @@ export default async function HomePage() {
         </ul>
       </section>
 
-      {/* Closing call to action */}
       <section className="mx-auto mt-24 max-w-6xl px-6">
         <div className="glass rounded-card px-6 py-14 text-center">
           <h2 className="font-display text-4xl font-semibold text-ink">

@@ -1,24 +1,15 @@
--- =============================================================================
--- Timelost Cards - Supabase schema
---
--- Run the WHOLE file in: Supabase dashboard -> SQL Editor -> New query -> Run.
--- It is safe to run more than once.
+-- Timelost Cards - Supabase schema.
+-- Run the whole file in the Supabase dashboard (SQL Editor -> New query -> Run). It is safe to run more than once.
 --
 -- Products stay in Shopify. This database only holds:
 --   profiles           one row per user, with the role ('customer' or 'admin')
---   batch_runs         one row per Batch Admin run (who, what, when, result)
+--   batch_runs         one row per admin run (who, what, when, result)
 --   batch_log_entries  one row per product/variant a run touched (old -> new)
 --
--- Access model
---   * The Next.js server writes logs with the SECRET key (it bypasses RLS).
---   * Signed-in users can only READ. Only admins can read the logs.
---   * Nobody can change a role (or a log) from the browser.
--- =============================================================================
+-- The Next.js server writes logs with the secret key (it bypasses RLS). Signed-in users can only read,
+-- only admins can read the logs, and nobody can change a role or a log from the browser.
 
-
--- -----------------------------------------------------------------------------
 -- profiles: one row per auth user, created automatically on sign-up
--- -----------------------------------------------------------------------------
 create table if not exists public.profiles (
   id         uuid primary key references auth.users (id) on delete cascade,
   email      text,
@@ -65,10 +56,7 @@ as $$
   );
 $$;
 
-
--- -----------------------------------------------------------------------------
--- batch_runs: one row per Batch Admin run
--- -----------------------------------------------------------------------------
+-- batch_runs: one row per admin run
 create table if not exists public.batch_runs (
   id             uuid primary key default gen_random_uuid(),
   created_at     timestamptz not null default now(),
@@ -88,17 +76,12 @@ create table if not exists public.batch_runs (
 
 create index if not exists batch_runs_created_at_idx on public.batch_runs (created_at desc);
 
--- Added later: product edits, creates and deletes are logged too. On an
--- existing database the table already exists, so its check is replaced here
--- (safe to run more than once).
+-- Allows the product_* operations on databases created before they existed.
 alter table public.batch_runs drop constraint if exists batch_runs_operation_check;
 alter table public.batch_runs add constraint batch_runs_operation_check
   check (operation in ('price', 'inventory', 'category', 'product_update', 'product_create', 'product_delete'));
 
-
--- -----------------------------------------------------------------------------
 -- batch_log_entries: everything a run did, item by item
--- -----------------------------------------------------------------------------
 create table if not exists public.batch_log_entries (
   id             uuid primary key default gen_random_uuid(),
   run_id         uuid not null references public.batch_runs (id) on delete cascade,
@@ -118,10 +101,6 @@ create table if not exists public.batch_log_entries (
 create index if not exists batch_log_entries_run_idx on public.batch_log_entries (run_id, seq);
 create index if not exists batch_log_entries_created_at_idx on public.batch_log_entries (created_at desc);
 
-
--- -----------------------------------------------------------------------------
--- Row Level Security
--- -----------------------------------------------------------------------------
 alter table public.profiles          enable row level security;
 alter table public.batch_runs        enable row level security;
 alter table public.batch_log_entries enable row level security;
@@ -144,11 +123,7 @@ create policy "batch_log_entries: admins read"
 -- There is intentionally NO insert/update/delete policy for browser users.
 -- Only the server (secret key = service_role, which bypasses RLS) can write.
 
-
--- -----------------------------------------------------------------------------
--- Table privileges (explicit, so it works whether or not the project
--- automatically exposes new tables to the Data API)
--- -----------------------------------------------------------------------------
+-- Explicit table privileges, so it works whether or not the project automatically exposes new tables to the Data API.
 grant usage on schema public to anon, authenticated, service_role;
 
 revoke all on public.profiles, public.batch_runs, public.batch_log_entries from anon, authenticated;
@@ -157,11 +132,6 @@ grant all    on public.profiles, public.batch_runs, public.batch_log_entries to 
 
 grant execute on function public.is_admin() to authenticated;
 
-
--- -----------------------------------------------------------------------------
--- AFTER you have created your own user (sign up in the app, or Supabase
--- dashboard -> Authentication -> Users -> Add user), make yourself admin.
--- Replace the e-mail, remove the two dashes at the start of the line, run it:
---
+-- After creating your own user (Supabase dashboard -> Authentication -> Users -> Add user), make yourself admin:
+-- replace the e-mail, remove the two dashes at the start of the line and run it.
 -- update public.profiles set role = 'admin' where email = 'you@example.com';
--- -----------------------------------------------------------------------------

@@ -1,8 +1,5 @@
-// src/lib/product-edit.ts
-// Pure helpers for editing ONE product (title, category, tags, status). No
-// network, no React, no server-only imports, so the form in the browser can show
-// a live "what will change" list and the server can run the very same functions
-// again before it writes to Shopify.
+// Pure helpers for editing one product (no network, no React), so the form's live
+// "what will change" list and the server run the same functions.
 
 export const PRODUCT_STATUSES = ["ACTIVE", "DRAFT", "ARCHIVED"] as const;
 export type ProductStatus = (typeof PRODUCT_STATUSES)[number];

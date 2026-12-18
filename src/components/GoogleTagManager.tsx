@@ -1,15 +1,11 @@
 import Script from "next/script";
 
-// Google Tag Manager container for the store. A GTM id is public (it is in the
-// page source of every site that uses GTM), so it is fine to keep it in code.
-// Google Analytics (GA4) is added INSIDE the GTM container, not in this code.
 export const GTM_ID = "GTM-WBNC3X3Q";
 
 /**
  * Google's standard GTM snippet, loaded after the page is interactive.
  * It first puts "gtm.start" / "gtm.js" in window.dataLayer (that is what makes
  * "All Pages" triggers fire), then loads the container.
- * Do not also call initGtm() from lib/analytics/gtm.ts, or the container loads twice.
  */
 export function GtmScript() {
   return (

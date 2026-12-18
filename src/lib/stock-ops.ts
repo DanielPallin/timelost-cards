@@ -1,9 +1,4 @@
-// src/lib/stock-ops.ts
-// Pure stock-change maths for the Admin Control Panel. No network, no React, no
-// server-only imports, so the browser can use it for the live preview and the
-// server can run the very same function again before it writes to Shopify.
-//
-// Stock is whole numbers, so (unlike prices) there are no decimals to worry about.
+// Pure stock maths (no network, no React), so the browser preview and the server run the same function.
 
 export type StockMode = "set" | "add";
 

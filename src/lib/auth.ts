@@ -1,14 +1,7 @@
-// SERVER ONLY. Who is signed in, and are they an admin?
-//
-// Two levels of checking, on purpose:
-//   getAdminUser()          -> for showing pages. Reads the session cookie and
-//                              verifies the token's signature (getClaims).
-//   getVerifiedAdminUser()  -> for actions that change something (prices). Asks
-//                              Supabase Auth directly (getUser), so a signed-out
-//                              or deleted user is stopped at once, not when the
-//                              token happens to expire.
-// Both then read profiles.role. Being signed in is NOT enough: only role
-// 'admin' passes.
+// Server-only. getAdminUser() verifies the session cookie's signature (getClaims) and is used for pages.
+// getVerifiedAdminUser() asks Supabase Auth directly (getUser) and is used before anything is changed,
+// so a signed-out or deleted user is stopped at once instead of when the token expires.
+// Both require profiles.role = 'admin'.
 
 import { cache } from "react";
 import { cookies } from "next/headers";

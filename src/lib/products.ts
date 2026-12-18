@@ -49,9 +49,8 @@ export async function getActiveProducts(): Promise<Product[]> {
   return data.products.nodes;
 }
 
-// The two packs shown next to the Gift Card on the home page. These are Shopify
-// handles (the last part of a product's URL). Change them to feature other packs.
-// If a handle is not found, other active products fill the gap.
+// Shopify handles of the two packs shown next to the Gift Card.
+// Other active products fill the gap if a handle is not found.
 const FEATURED_PACK_HANDLES = ["time-lost-greek-pack", "time-lost-nordic-pack"];
 
 function isGiftCard(product: Product): boolean {

@@ -2,13 +2,9 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { hardenCookieOptions, hasAuthCookie } from "@/lib/supabase-cookies";
 
-// Runs before every page request. Two jobs:
-//   1. Keep the admin's login session fresh (Supabase tokens are short-lived).
-//      This is the ONLY place that refreshes it; pages just read it.
-//   2. A quick, optimistic redirect: visitors with no session at all are sent
-//      from /admin and /logs to /login. This is a convenience, NOT the security:
-//      every admin page and action checks the admin role again on its own
-//      (see src/lib/auth.ts).
+// Keeps the admin's session fresh (the only place that refreshes it) and redirects visitors
+// without a session from /admin and /logs to /login. That redirect is only a convenience:
+// every admin page and action checks the admin role again (see src/lib/auth.ts).
 
 const PROTECTED = /^\/(admin|logs)(\/|$)/;
 
@@ -26,7 +22,7 @@ export async function proxy(request: NextRequest) {
       login.searchParams.set("next", pathname + search);
       return NextResponse.redirect(login);
     }
-    return NextResponse.next(); // ordinary visitor: nothing to do
+    return NextResponse.next();
   }
 
   let response = NextResponse.next({ request });

@@ -24,7 +24,6 @@ export default async function LogsPage() {
   // Wait for a real request, so the build never calls the database.
   await connection();
 
-  // Admins only. Signed-out visitors are sent to the login page.
   await requireAdmin("/logs");
 
   let runs: RunSummary[] = [];

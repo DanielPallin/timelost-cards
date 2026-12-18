@@ -1,4 +1,3 @@
-// src/lib/analytics.ts
 import { pushToDataLayer } from "./gtm";
 
 export interface AnalyticsItem {

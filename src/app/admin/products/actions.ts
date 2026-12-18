@@ -1,11 +1,7 @@
 "use server";
 
-// Server action behind the "Save changes" button on the product edit page.
-// Same order of work as the batch actions, on purpose:
-//   1. check who is asking and what, 2. read the product FRESH from Shopify,
-//   3. work out here what really changes (the browser's list is never trusted),
-//   4. write the run to the log, 5. change Shopify, 6. log every field and close the run.
-// If the log cannot be written in step 4, nothing is changed in Shopify.
+// Same safety order as the batch actions: re-read the product from Shopify, work out the real
+// changes on the server, and write the run to the log before Shopify is changed.
 
 import { revalidatePath } from "next/cache";
 import { getAdminProduct } from "@/lib/admin-products";
@@ -121,8 +117,8 @@ async function updateInShopify(id: string, next: ProductFields, changes: FieldCh
 }
 
 export async function updateProduct(input: unknown): Promise<UpdateProductResult> {
-  // Server actions are public endpoints: the admin check happens here, every
-  // time, and asks Supabase Auth directly.
+  // Server actions are public endpoints, so the admin check is repeated here
+  // (getVerifiedAdminUser asks Supabase Auth directly).
   const admin = await getVerifiedAdminUser();
   if (!admin) {
     return {
@@ -137,7 +133,6 @@ export async function updateProduct(input: unknown): Promise<UpdateProductResult
   const problem = validateFields(request.fields);
   if (problem) return { ok: false, error: problem };
 
-  // 2. Fresh data from Shopify.
   let current;
   try {
     current = await getAdminProduct(request.id);
@@ -149,7 +144,6 @@ export async function updateProduct(input: unknown): Promise<UpdateProductResult
     return { ok: false, error: "Shopify returned an unknown status for this product. Nothing was changed." };
   }
 
-  // 3. What really changes.
   const before: ProductFields = {
     title: current.title,
     productType: current.productType,
@@ -159,7 +153,7 @@ export async function updateProduct(input: unknown): Promise<UpdateProductResult
   const changes = diffFields(before, request.fields);
   if (changes.length === 0) return { ok: false, error: "Nothing is different from what is in Shopify, so nothing was changed." };
 
-  // 4. Log first. If this fails we have not touched Shopify.
+  // Log first: if this fails, Shopify has not been touched.
   let runId: string;
   try {
     runId = await startRun({
@@ -173,10 +167,8 @@ export async function updateProduct(input: unknown): Promise<UpdateProductResult
     return { ok: false, error: `Could not write to the log, so nothing was changed in Shopify.${detail}` };
   }
 
-  // 5. Change Shopify.
   const outcome = await updateInShopify(request.id, request.fields, changes);
 
-  // 6. Log every field, then close the run.
   const entries: NewLogEntry[] = changes.map((change, index) => ({
     seq: index + 1,
     productId: request.id,

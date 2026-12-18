@@ -1,12 +1,7 @@
 "use server";
 
-// Server action behind the "Apply stock change" button. Same order of work as
-// the price action (actions.ts), on purpose:
-//   1. check who is asking and what, 2. read FRESH data from Shopify,
-//   3. recalculate here (the browser's preview is never trusted),
-//   4. write the run to the log, 5. change Shopify one product at a time and
-//   log every variant right after, 6. close the run with its totals.
-// If the log cannot be written in step 4, nothing is changed in Shopify.
+// The browser's preview is never trusted: the server re-reads Shopify, recalculates the new stock,
+// and writes the run to the log before it changes anything.
 
 import { revalidatePath } from "next/cache";
 import { getAdminCatalog } from "@/lib/admin-products";
@@ -42,10 +37,6 @@ function parseRequest(input: unknown): { productIds: string[]; operation: StockO
 
   return { productIds: [...new Set(productIds as string[])], operation: { mode, value } };
 }
-
-// ---------------------------------------------------------------------------
-// Shopify: set the stock of several variants of ONE product
-// ---------------------------------------------------------------------------
 
 // Shopify (API 2026-04 and later) requires two safety features on this mutation:
 //  - changeFromQuantity: "I think the stock is N now". If someone sold a card in
@@ -127,10 +118,6 @@ async function setStock(
   }
 }
 
-// ---------------------------------------------------------------------------
-// Log entries
-// ---------------------------------------------------------------------------
-
 function entryForRow(seq: number, row: StockPreviewRow, outcome: VariantResult | undefined): NewLogEntry {
   const base = {
     seq,
@@ -158,13 +145,9 @@ function entryForRow(seq: number, row: StockPreviewRow, outcome: VariantResult |
   return { ...base, newValue: planned, status: "failed", error: outcome.error };
 }
 
-// ---------------------------------------------------------------------------
-// The action
-// ---------------------------------------------------------------------------
-
 export async function applyStockChange(input: unknown): Promise<ApplyResult> {
-  // Server actions are public endpoints: the admin check happens here, every
-  // time, and asks Supabase Auth directly.
+  // Server actions are public endpoints, so the admin check is repeated here
+  // (getVerifiedAdminUser asks Supabase Auth directly).
   const admin = await getVerifiedAdminUser();
   if (!admin) {
     return {
@@ -177,7 +160,6 @@ export async function applyStockChange(input: unknown): Promise<ApplyResult> {
   const request = parseRequest(input);
   if (!request) return { ok: false, error: "The request was not valid. Nothing was changed." };
 
-  // 2. Fresh data from Shopify.
   let catalog;
   try {
     catalog = await getAdminCatalog();
@@ -193,14 +175,13 @@ export async function applyStockChange(input: unknown): Promise<ApplyResult> {
   const unsupported = found.filter((p) => p.hasMoreVariants);
   const supported = found.filter((p) => !p.hasMoreVariants);
 
-  // 3. Recalculate on the server.
   const preview = previewStockChange(supported, request.operation);
   if (preview.operationError) return { ok: false, error: preview.operationError };
   if (preview.counts.change === 0) {
     return { ok: false, error: "No stock would change, so nothing was applied." };
   }
 
-  // 4. Log first. If this fails we have not touched Shopify.
+  // Log first: if this fails, Shopify has not been touched.
   const totalItems = preview.rows.length + unsupported.length + missingIds.length;
   let runId: string;
   try {
@@ -215,7 +196,6 @@ export async function applyStockChange(input: unknown): Promise<ApplyResult> {
     return { ok: false, error: `Could not write to the log, so nothing was changed in Shopify.${detail}` };
   }
 
-  // 5. Change Shopify one product at a time, logging right after each.
   const counts = { ok: 0, failed: 0, skipped: 0 };
   let logProblems = 0;
   let seq = 0;
@@ -289,7 +269,6 @@ export async function applyStockChange(input: unknown): Promise<ApplyResult> {
     await record(rows.map((row) => entryForRow(++seq, row, outcomes.get(row.variantId))));
   }
 
-  // 6. Close the run.
   const status: RunResultStatus =
     counts.failed === 0 ? "completed" : counts.ok === 0 ? "failed" : "partial";
   const notes: string[] = [];

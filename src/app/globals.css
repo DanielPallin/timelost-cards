@@ -1,23 +1,15 @@
 @import "tailwindcss";
 
-/* ==========================================================================
-   TIMELOST CARDS - design system
-   Black + crimson. Red is an accent, never a wall of colour.
+/* Design system: black + crimson. Red is an accent, never a wall of colour.
 
    Contrast rules (measured against the `night` background):
    - red TEXT / links ......... crimson-400 or lighter (>= 5:1)
    - red FILLS (buttons) ...... crimson-600 / 700 with `ink` text
    - dark reds (600+) ......... never the only visible border - add glow / line-strong
-   - Ancient rarity ........... oxblood fill + gold foil edge, never used as text
-
-   Fonts: layout.tsx must put the next/font `variable` classes on <html>, with
-   variable names --font-display-src and --font-body-src. Until then the
-   fallback stacks below are used.
-   ========================================================================== */
+   - Ancient rarity ........... oxblood fill + gold foil edge, never used as text */
 
 /* `static` = always emit every variable, so the plain CSS below can use var(). */
 @theme static {
-  /* --- Surfaces (warm black, red undertone) ------------------------------ */
   --color-void: #0a0607;
   --color-night: #0f0809;
   --color-surface: #160d0f;
@@ -25,12 +17,10 @@
   --color-line: #2e1b1f;
   --color-line-strong: #46262c;
 
-  /* --- Text --------------------------------------------------------------- */
   --color-ink: #f4ede9;
   --color-ink-muted: #b3a4a2;
   --color-ink-dim: #8f7f7e;
 
-  /* --- Crimson (the brand accent) ----------------------------------------- */
   --color-crimson-300: #f08a93;
   --color-crimson-400: #e2525f;
   --color-crimson-500: #c42b3b;
@@ -40,19 +30,16 @@
   --color-crimson-900: #36080f;
   --color-crimson-950: #1d0408;
 
-  /* --- Gold (gloss / highlights, used sparingly) -------------------------- */
   --color-gold-300: #f0d58a;
   --color-gold-400: #dcae3c;
   --color-gold-500: #b98a24;
   --color-gold-600: #8a6317;
 
-  /* --- Oxblood (Ancient rarity) -------------------------------------------- */
   --color-oxblood-400: #b3162b;
   --color-oxblood-500: #8f1020;
   --color-oxblood-700: #5a0a14;
   --color-oxblood-900: #2a060c;
 
-  /* --- Rarity ------------------------------------------------------------- */
   --color-rarity-common: #e9e3d5;
   --color-rarity-uncommon: #4fae6e;
   --color-rarity-rare: #4b86e0;
@@ -60,11 +47,9 @@
   --color-rarity-legendary: #dcae3c;
   --color-rarity-ancient: #8f1020;
 
-  /* --- Type --------------------------------------------------------------- */
   --font-display: var(--font-display-src, "Cormorant Garamond"), Georgia, "Times New Roman", serif;
   --font-sans: var(--font-body-src, "Inter"), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
-  /* --- Shape, depth, motion ---------------------------------------------- */
   --radius-card: 0.875rem;
   --radius-control: 0.625rem;
   --shadow-glow: 0 0 0 1px rgb(196 43 59 / 0.25), 0 10px 40px -10px rgb(196 43 59 / 0.45);
@@ -84,9 +69,6 @@
   }
 }
 
-/* ==========================================================================
-   Base
-   ========================================================================== */
 @layer base {
   :root {
     color-scheme: dark;
@@ -136,9 +118,6 @@
   }
 }
 
-/* ==========================================================================
-   Components
-   ========================================================================== */
 @layer components {
   /* Frosted sticky header / panels */
   .glass {
@@ -172,7 +151,6 @@
     background: linear-gradient(90deg, transparent, var(--color-line-strong), transparent);
   }
 
-  /* ---- Cards ------------------------------------------------------------ */
   .card-frame {
     --frame-accent: var(--rarity, var(--color-crimson-500));
     --frame-glow: var(--rarity-glow, rgb(196 43 59 / 0.35));
@@ -196,7 +174,7 @@
       0 18px 50px -14px var(--frame-glow);
   }
 
-  /* ---- Rarity: set on a card OR any parent; children inherit the variables */
+  /* Rarity: set on a card or any parent; children inherit the variables */
   .rarity-common    { --rarity: var(--color-rarity-common);    --rarity-glow: rgb(233 227 213 / 0.20); }
   .rarity-uncommon  { --rarity: var(--color-rarity-uncommon);  --rarity-glow: rgb(79 174 110 / 0.35); }
   .rarity-rare      { --rarity: var(--color-rarity-rare);      --rarity-glow: rgb(75 134 224 / 0.40); }
@@ -265,7 +243,6 @@
     background: linear-gradient(135deg, var(--color-oxblood-700), var(--color-oxblood-500) 50%, var(--color-oxblood-700));
   }
 
-  /* ---- Tags -------------------------------------------------------------- */
   .chip {
     display: inline-flex;
     align-items: center;
@@ -279,7 +256,6 @@
     border: 1px solid color-mix(in oklab, var(--color-crimson-700) 70%, transparent);
   }
 
-  /* ---- Buttons ----------------------------------------------------------- */
   .btn {
     display: inline-flex;
     align-items: center;
@@ -327,7 +303,6 @@
     background: color-mix(in oklab, var(--color-crimson-950) 80%, transparent);
   }
 
-  /* ---- Form fields (admin / batch tools) ---------------------------------- */
   .field {
     width: 100%;
     padding: 0.6rem 0.85rem;
@@ -347,9 +322,6 @@
   }
 }
 
-/* ==========================================================================
-   Accessibility
-   ========================================================================== */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

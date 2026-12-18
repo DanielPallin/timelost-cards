@@ -1,7 +1,4 @@
-// src/lib/batch-log.ts
-// SERVER ONLY. Writes the Batch Admin log to Supabase (tables batch_runs and
-// batch_log_entries, see supabase/schema.sql). Uses the secret key, which is
-// the only way to write: the browser can never touch the log.
+// Server-only. Writes the log to Supabase with the secret key, the only way to write: the browser can never touch the log.
 
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 
@@ -120,10 +117,6 @@ export async function finishRun(
     throw new Error(`Could not finish the log run: ${error.message}`);
   }
 }
-
-// ---------------------------------------------------------------------------
-// Reading the log (used by /logs and /logs/[runId])
-// ---------------------------------------------------------------------------
 
 export interface RunSummary {
   id: string;
