@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
+import { requireAdmin } from "@/lib/auth";
 import { getRun, listEntries, type LogEntryRow, type RunSummary } from "@/lib/batch-log";
 import {
   ENTRY_STATUS_STYLES,
@@ -14,7 +15,10 @@ import {
   runStatusLabel,
 } from "@/lib/log-format";
 
-export const metadata: Metadata = { title: "Run details" };
+export const metadata: Metadata = {
+  title: "Run details",
+  robots: { index: false, follow: false },
+};
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const FILTERS = ["all", "ok", "failed", "skipped"] as const;
@@ -30,10 +34,10 @@ export default async function RunDetailsPage({
   // Wait for a real request, so the build never calls the database.
   await connection();
 
-  // TEMPORARY: see /logs. Replace with the real admin check.
-  if (process.env.VERCEL) notFound();
-
   const { runId } = await params;
+
+  // Admins only (checked before anything else, so strangers learn nothing).
+  await requireAdmin(UUID.test(runId) ? `/logs/${runId}` : "/logs");
   if (!UUID.test(runId)) notFound();
 
   const { status } = await searchParams;

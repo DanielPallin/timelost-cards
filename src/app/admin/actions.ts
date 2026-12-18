@@ -11,6 +11,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getAdminCatalog } from "@/lib/admin-products";
+import { getVerifiedAdminUser } from "@/lib/auth";
 import {
   addEntries,
   finishRun,
@@ -34,16 +35,6 @@ export type ApplyResult =
 
 const MAX_PRODUCTS_PER_RUN = 100;
 const PRODUCT_GID = /^gid:\/\/shopify\/Product\/\d+$/;
-
-// TEMPORARY until Supabase login exists (Thursday): nobody is signed in, so the
-// log records this placeholder as the actor.
-const DEV_ACTOR = { id: null, email: "dev (no login yet)" };
-
-/** TEMPORARY guard, same idea as in page.tsx. Replace both with a real admin check. */
-function adminAccessError(): string | null {
-  if (process.env.VERCEL) return "Batch Admin is switched off on the deployed site until login is added.";
-  return null;
-}
 
 /** Server actions can be called by anyone, so the input is checked from scratch. */
 function parseRequest(input: unknown): { productIds: string[]; operation: PriceOperation } | null {
@@ -181,8 +172,13 @@ function entryForRow(seq: number, row: PricePreviewRow, outcome: VariantResult |
 // ---------------------------------------------------------------------------
 
 export async function applyPriceChange(input: unknown): Promise<ApplyResult> {
-  const accessError = adminAccessError();
-  if (accessError) return { ok: false, error: accessError };
+  // Server actions are public endpoints: anyone can POST to them, so the admin
+  // check happens here, every time. getVerifiedAdminUser asks Supabase Auth
+  // directly, so a signed-out session is refused immediately.
+  const admin = await getVerifiedAdminUser();
+  if (!admin) {
+    return { ok: false, error: "You are not signed in as admin (the session may have expired). Reload the page and sign in again. Nothing was changed." };
+  }
 
   const request = parseRequest(input);
   if (!request) return { ok: false, error: "The request was not valid. Nothing was changed." };
@@ -217,7 +213,7 @@ export async function applyPriceChange(input: unknown): Promise<ApplyResult> {
     runId = await startRun({
       operation: "price",
       params: { ...request.operation, productIds: request.productIds },
-      actor: DEV_ACTOR,
+      actor: { id: admin.id, email: admin.email },
       totalItems,
     });
   } catch (error) {
@@ -308,7 +304,7 @@ export async function applyPriceChange(input: unknown): Promise<ApplyResult> {
     console.error("[batch] could not finish log run", error);
   }
 
-  revalidatePath("/admin/batch");
+  revalidatePath("/admin");
   revalidatePath("/");
 
   return { ok: true, runId, status, counts, logProblems };

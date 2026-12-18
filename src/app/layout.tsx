@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Inter } from "next/font/google";
 import Link from "next/link";
+import { signOut } from "@/app/login/actions";
+import { getAdminUser } from "@/lib/auth";
 import "./globals.css";
 
 // The font CSS variables must sit on <html>. globals.css maps them to the
@@ -47,11 +49,14 @@ function Wordmark({ className }: { className: string }) {
   );
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  // Null for everyone except a signed-in admin. Decides whether the admin bar shows.
+  const admin = await getAdminUser();
+
   return (
     <html lang="en" className={`${displayFont.variable} ${bodyFont.variable}`}>
       <body className="flex min-h-dvh flex-col">
@@ -69,21 +74,40 @@ export default function RootLayout({
             </Link>
 
             <nav aria-label="Main" className="flex items-center gap-7 text-sm">
-              <Link href="/" className="text-ink-muted transition-colors hover:text-ink">
+              <Link href="/store" className="text-ink-muted transition-colors hover:text-ink">
                 Store
               </Link>
-              {/* Admin tools: desktop only. Hide behind login once auth exists (Supabase phase). */}
-              <div className="hidden items-center gap-7 sm:flex">
-                <span className="h-4 w-px bg-line-strong" aria-hidden="true" />
-                <Link href="/admin/batch" className="text-ink-muted transition-colors hover:text-ink">
-                  Batch Admin
+            </nav>
+          </div>
+
+          {/* Admin bar: only rendered for a signed-in admin. */}
+          {admin ? (
+            <div className="border-t border-line bg-crimson-950/70">
+              <nav
+                aria-label="Admin"
+                className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-1 px-6 py-2 text-xs"
+              >
+                <span className="font-medium tracking-[0.18em] text-crimson-300 uppercase">Admin</span>
+                <Link href="/admin" className="text-ink-muted transition-colors hover:text-ink">
+                  Admin Control Panel
                 </Link>
                 <Link href="/logs" className="text-ink-muted transition-colors hover:text-ink">
                   Logs
                 </Link>
-              </div>
-            </nav>
-          </div>
+                <div className="ml-auto flex items-center gap-4">
+                  <span className="hidden text-ink-dim sm:inline">{admin.email}</span>
+                  <form action={signOut}>
+                    <button
+                      type="submit"
+                      className="cursor-pointer text-ink-muted underline-offset-4 transition-colors hover:text-ink hover:underline"
+                    >
+                      Sign out
+                    </button>
+                  </form>
+                </div>
+              </nav>
+            </div>
+          ) : null}
         </header>
 
         <div id="content" className="flex-1">
@@ -111,9 +135,14 @@ export default function RootLayout({
                 </ul>
               </div>
             </div>
-            <p className="mt-10 border-t border-line pt-6 text-xs text-ink-dim">
-              &copy; 2026 Timelost Cards
-            </p>
+            <div className="mt-10 flex items-center justify-between border-t border-line pt-6 text-xs text-ink-dim">
+              <p>&copy; 2026 Timelost Cards</p>
+              {admin ? null : (
+                <Link href="/login" className="transition-colors hover:text-ink">
+                  Admin login
+                </Link>
+              )}
+            </div>
           </div>
         </footer>
       </body>

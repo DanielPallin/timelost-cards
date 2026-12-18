@@ -1,18 +1,21 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { BatchTable } from "@/components/BatchTable";
 import { getAdminCatalog } from "@/lib/admin-products";
+import { requireAdmin } from "@/lib/auth";
 
-export const metadata: Metadata = { title: "Batch Admin" };
+export const metadata: Metadata = {
+  title: "Admin Control Panel",
+  robots: { index: false, follow: false },
+};
 
-export default async function BatchAdminPage() {
+export default async function AdminControlPanelPage() {
   // Wait for a real request, so the build never tries to call Shopify.
   await connection();
 
-  // TEMPORARY: this page has no login yet, so it must not be reachable on the
-  // deployed site. Remove this line when the Supabase admin gate is added.
-  if (process.env.VERCEL) notFound();
+  // Only a signed-in admin gets past this line. (The proxy already redirects
+  // visitors without a session; this is the check that actually protects.)
+  await requireAdmin("/admin");
 
   let catalog: Awaited<ReturnType<typeof getAdminCatalog>> | null = null;
   let errorMessage: string | null = null;
@@ -35,7 +38,7 @@ export default async function BatchAdminPage() {
       <header className="mb-10">
         <p className="eyebrow">Admin</p>
         <h1 className="mt-3 font-display text-5xl font-semibold tracking-tight text-ink">
-          Batch Admin
+          Admin Control Panel
         </h1>
         <p className="mt-4 max-w-2xl text-ink-muted">
           Every product in the store, straight from Shopify. Tick the products you want to change,

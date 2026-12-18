@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { connection } from "next/server";
+import { requireAdmin } from "@/lib/auth";
 import { listRuns, type RunSummary } from "@/lib/batch-log";
 import {
   RUN_STATUS_STYLES,
@@ -13,7 +13,10 @@ import {
   runStatusLabel,
 } from "@/lib/log-format";
 
-export const metadata: Metadata = { title: "Activity log" };
+export const metadata: Metadata = {
+  title: "Activity log",
+  robots: { index: false, follow: false },
+};
 
 const RUN_LIMIT = 100;
 
@@ -21,9 +24,8 @@ export default async function LogsPage() {
   // Wait for a real request, so the build never calls the database.
   await connection();
 
-  // TEMPORARY: no login yet, so the log must not be reachable on the deployed
-  // site. Replace with the real admin check together with /admin/batch.
-  if (process.env.VERCEL) notFound();
+  // Admins only. Signed-out visitors are sent to the login page.
+  await requireAdmin("/logs");
 
   let runs: RunSummary[] = [];
   let errorMessage: string | null = null;
@@ -41,7 +43,7 @@ export default async function LogsPage() {
           Activity log
         </h1>
         <p className="mt-4 max-w-2xl text-ink-muted">
-          Everything the Batch Admin tool has done, newest first. Open a run to see every product
+          Everything the Admin Control Panel has done, newest first. Open a run to see every product
           and variant it touched, with the old and new value and any error.
         </p>
       </header>
@@ -63,8 +65,8 @@ export default async function LogsPage() {
           <p className="font-display text-2xl text-ink">Nothing logged yet</p>
           <p className="mt-2 text-sm text-ink-muted">
             Apply a change in{" "}
-            <Link href="/admin/batch" className="text-crimson-300 underline underline-offset-4">
-              Batch Admin
+            <Link href="/admin" className="text-crimson-300 underline underline-offset-4">
+              Admin Control Panel
             </Link>{" "}
             and it shows up here.
           </p>
@@ -73,7 +75,7 @@ export default async function LogsPage() {
         <>
           <div className="overflow-x-auto rounded-card border border-line bg-surface">
             <table className="w-full min-w-[48rem] text-left text-sm">
-              <caption className="sr-only">Batch Admin runs, newest first</caption>
+              <caption className="sr-only">Admin Control Panel runs, newest first</caption>
               <thead>
                 <tr className="text-xs uppercase tracking-wider text-ink-dim">
                   <th scope="col" className="px-4 py-3 font-medium">When</th>

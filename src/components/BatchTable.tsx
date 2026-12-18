@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
-import { applyPriceChange, type ApplyResult } from "@/app/admin/batch/actions";
+import { applyPriceChange, type ApplyResult } from "@/app/admin/actions";
 import type { AdminProduct } from "@/lib/admin-products";
 import {
   parseHundredths,
