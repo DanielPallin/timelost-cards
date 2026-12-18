@@ -1,6 +1,6 @@
 export interface DataLayerEvent {
-  event: string;
-  ecommerce?: Record<string, unknown>;
+  event?: string;
+  ecommerce?: Record<string, unknown> | null;
   [key: string]: unknown;
 }
 

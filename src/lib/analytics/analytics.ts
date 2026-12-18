@@ -8,17 +8,27 @@ export interface AnalyticsItem {
   item_variant?: string;
 }
 
-export function trackAddToCart(currency: string, item: AnalyticsItem): void {
-  const value = Number((item.price * item.quantity).toFixed(2));
-
-  // GA4 / GTM ecommerce convention: clear previous ecommerce object first
-  pushToDataLayer({ event: "add_to_cart", ecommerce: undefined });
+function pushEcommerce(event: string, currency: string, items: AnalyticsItem[]): void {
+  // GA4 / GTM ecommerce convention: clear the previous ecommerce object first, without an event so no extra hit is sent
+  pushToDataLayer({ ecommerce: null });
   pushToDataLayer({
-    event: "add_to_cart",
+    event,
     ecommerce: {
       currency,
-      value,
-      items: [item],
+      value: Number(items.reduce((sum, item) => sum + item.price * item.quantity, 0).toFixed(2)),
+      items,
     },
   });
+}
+
+export function trackViewItem(currency: string, item: AnalyticsItem): void {
+  pushEcommerce("view_item", currency, [item]);
+}
+
+export function trackAddToCart(currency: string, item: AnalyticsItem): void {
+  pushEcommerce("add_to_cart", currency, [item]);
+}
+
+export function trackBeginCheckout(currency: string, items: AnalyticsItem[]): void {
+  pushEcommerce("begin_checkout", currency, items);
 }
