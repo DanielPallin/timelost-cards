@@ -10,6 +10,9 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
+// Server actions on this page may call Shopify many times (up to 100 products per batch).
+export const maxDuration = 60;
+
 export default async function NewProductPage() {
   // Wait for a real request, so the build never calls Shopify.
   await connection();
