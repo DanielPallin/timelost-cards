@@ -5,12 +5,23 @@
 
 import { shopifyAdminFetch } from "@/lib/shopify-admin";
 
+/** How many are available to sell at ONE location. */
+export interface AdminInventoryLevel {
+  locationId: string;
+  available: number;
+}
+
 export interface AdminVariant {
   id: string;
   title: string;
   price: string;
   inventoryQuantity: number | null;
   tracked: boolean;
+  /** Needed to change the stock. Null if Shopify gave none. */
+  inventoryItemId: string | null;
+  /** Stock per location (at most 2 are loaded, see hasMoreLevels). */
+  levels: AdminInventoryLevel[];
+  hasMoreLevels: boolean;
 }
 
 export interface AdminProduct {
@@ -48,7 +59,17 @@ interface AdminProductsResponse {
           title: string;
           price: string;
           inventoryQuantity: number | null;
-          inventoryItem: { tracked: boolean } | null;
+          inventoryItem: {
+            id: string;
+            tracked: boolean;
+            inventoryLevels: {
+              pageInfo: { hasNextPage: boolean };
+              nodes: Array<{
+                location: { id: string };
+                quantities: Array<{ name: string; quantity: number }>;
+              }>;
+            };
+          } | null;
         }>;
       };
     }>;
@@ -56,7 +77,8 @@ interface AdminProductsResponse {
 }
 
 // Small pages keep us well under Shopify's per-query cost limit (1000 points).
-const PAGE_SIZE = 25;
+// Each product asks for up to 10 variants, each with its stock per location.
+const PAGE_SIZE = 5;
 const MAX_PRODUCTS = 250;
 
 const QUERY = `
@@ -86,7 +108,22 @@ const QUERY = `
             price
             inventoryQuantity
             inventoryItem {
+              id
               tracked
+              inventoryLevels(first: 2) {
+                pageInfo {
+                  hasNextPage
+                }
+                nodes {
+                  location {
+                    id
+                  }
+                  quantities(names: ["available"]) {
+                    name
+                    quantity
+                  }
+                }
+              }
             }
           }
         }
@@ -125,6 +162,12 @@ export async function getAdminCatalog(): Promise<AdminCatalog> {
           price: v.price,
           inventoryQuantity: v.inventoryQuantity,
           tracked: v.inventoryItem?.tracked ?? false,
+          inventoryItemId: v.inventoryItem?.id ?? null,
+          levels: (v.inventoryItem?.inventoryLevels.nodes ?? []).map((level) => ({
+            locationId: level.location.id,
+            available: level.quantities.find((q) => q.name === "available")?.quantity ?? 0,
+          })),
+          hasMoreLevels: v.inventoryItem?.inventoryLevels.pageInfo.hasNextPage ?? false,
         })),
       });
     }

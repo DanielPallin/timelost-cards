@@ -20,7 +20,7 @@ import {
   type RunResultStatus,
 } from "@/lib/batch-log";
 import { previewPriceChange, type PriceOperation, type PricePreviewRow } from "@/lib/price-ops";
-import { shopifyAdminFetch } from "@/lib/shopify-admin";
+import { shopifyWithRetry } from "@/lib/shopify-retry";
 
 export type ApplyResult =
   | {
@@ -82,19 +82,6 @@ interface BulkUpdateResponse {
 }
 
 type VariantResult = { ok: true; price: string } | { ok: false; error: string };
-
-/** Retries only when Shopify says "throttled" (then nothing was changed). */
-async function shopifyWithRetry<T>(query: string, variables: Record<string, unknown>): Promise<T> {
-  for (let attempt = 1; ; attempt++) {
-    try {
-      return await shopifyAdminFetch<T>(query, variables);
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      if (attempt >= 3 || !/throttled/i.test(message)) throw error;
-      await new Promise((resolve) => setTimeout(resolve, 1500 * attempt));
-    }
-  }
-}
 
 /**
  * One call per product. Shopify applies all variants of a call or none of them

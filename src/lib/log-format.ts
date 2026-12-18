@@ -34,7 +34,7 @@ export function operationLabel(operation: string): string {
     case "price":
       return "Price change";
     case "inventory":
-      return "Inventory";
+      return "Stock change";
     case "category":
       return "Category move";
     default:
@@ -59,6 +59,11 @@ export function describeRun(operation: string, params: Record<string, unknown>):
     else if (mode === "set") parts.push(`Set to ${value}`);
     else parts.push(JSON.stringify(params).slice(0, 80));
     if (params.rounding === "whole") parts[0] += ", rounded to whole";
+  } else if (operation === "inventory") {
+    const value = typeof params.value === "string" ? params.value : String(params.value ?? "");
+    if (params.mode === "set") parts.push(`Set stock to ${value}`);
+    else if (params.mode === "add") parts.push(`${signed(value)} stock`);
+    else parts.push(JSON.stringify(params).slice(0, 80));
   } else {
     parts.push(JSON.stringify(params).slice(0, 80));
   }
