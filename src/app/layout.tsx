@@ -71,15 +71,20 @@ export default async function RootLayout({
         </a>
 
         <header className="glass sticky top-0 z-50">
-          <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
+          <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 max-[340px]:px-3 sm:px-6">
             <Link href="/" aria-label="Timelost Cards - home">
-              <Wordmark className="text-xl sm:text-2xl" />
+              <Wordmark className="text-lg sm:text-2xl" />
             </Link>
 
-            <nav aria-label="Main" className="flex items-center gap-7 text-sm">
+            <nav aria-label="Main" className="flex items-center gap-3 text-sm max-[340px]:gap-2 sm:gap-7">
               <Link href="/store" className="text-ink-muted transition-colors hover:text-ink">
                 Store
               </Link>
+              {admin ? null : (
+                <Link href="/login" className="btn btn-ghost px-3 py-1.5 whitespace-nowrap">
+                  Log in
+                </Link>
+              )}
             </nav>
           </div>
 
