@@ -91,3 +91,9 @@ export const FIELD_LABELS: Record<EditableField, string> = {
   tags: "Tags",
   status: "Status",
 };
+
+/** The title must be typed exactly (outer spaces ignored) before a product can be deleted. */
+export function deleteConfirmationMatches(title: string, typed: string): boolean {
+  const expected = title.trim();
+  return expected !== "" && typed.trim() === expected;
+}
