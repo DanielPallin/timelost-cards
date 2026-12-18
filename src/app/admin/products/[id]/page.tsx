@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
+import { DeleteProductPanel } from "@/components/DeleteProductPanel";
 import { ProductEditForm } from "@/components/ProductEditForm";
 import { getAdminProduct, getProductTypes } from "@/lib/admin-products";
 import { requireAdmin } from "@/lib/auth";
@@ -67,18 +68,21 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
           ) : null}
         </div>
       ) : (
-        <ProductEditForm
-          productId={product.id}
-          handle={product.handle}
-          current={{
-            title: product.title,
-            productType: product.productType,
-            tags: product.tags,
-            status: product.status,
-          }}
-          knownCategories={productTypes}
-          shopifyAdminUrl={shopifyAdminUrl(numericId)}
-        />
+        <>
+          <ProductEditForm
+            productId={product.id}
+            handle={product.handle}
+            current={{
+              title: product.title,
+              productType: product.productType,
+              tags: product.tags,
+              status: product.status,
+            }}
+            knownCategories={productTypes}
+            shopifyAdminUrl={shopifyAdminUrl(numericId)}
+          />
+          <DeleteProductPanel productId={product.id} title={product.title} />
+        </>
       )}
     </main>
   );

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { connection } from "next/server";
 import { BatchTable } from "@/components/BatchTable";
 import { getAdminCatalog } from "@/lib/admin-products";
@@ -9,12 +10,21 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function AdminControlPanelPage() {
+const RUN_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export default async function AdminControlPanelPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ deleted?: string | string[] }>;
+}) {
   // Wait for a real request, so the build never tries to call Shopify.
   await connection();
 
   // The proxy only redirects visitors without a session; this check enforces the admin role.
   await requireAdmin("/admin");
+
+  const { deleted } = await searchParams;
+  const deletedRunId = typeof deleted === "string" && RUN_ID.test(deleted) ? deleted : null;
 
   let catalog: Awaited<ReturnType<typeof getAdminCatalog>> | null = null;
   let errorMessage: string | null = null;
@@ -44,6 +54,20 @@ export default async function AdminControlPanelPage() {
           then preview a price change before anything is applied.
         </p>
       </header>
+
+      {deletedRunId ? (
+        <div role="status" className="mb-8 rounded-card border border-line-strong bg-night px-5 py-4">
+          <p className="font-display text-2xl text-ink">Product deleted from Shopify</p>
+          <p className="mt-3 text-sm">
+            <Link
+              href={`/logs/${deletedRunId}`}
+              className="text-crimson-300 underline underline-offset-4 hover:text-crimson-200"
+            >
+              See exactly what happened in the log
+            </Link>
+          </p>
+        </div>
+      ) : null}
 
       {errorMessage || !catalog ? (
         <div role="alert" className="rounded-card border border-crimson-700 bg-crimson-950 px-6 py-8">
