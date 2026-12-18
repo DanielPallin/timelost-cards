@@ -174,6 +174,9 @@ export function BatchTable({ products, currencyCode }: BatchTableProps) {
               <th scope="col" className="px-4 py-3 font-medium">Tags</th>
               <th scope="col" className="px-4 py-3 text-right font-medium">Price</th>
               <th scope="col" className="px-4 py-3 text-right font-medium">Stock</th>
+              <th scope="col" className="px-4 py-3 text-right font-medium">
+                <span className="sr-only">Edit</span>
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -236,6 +239,15 @@ export function BatchTable({ products, currencyCode }: BatchTableProps) {
                   </td>
                   <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums text-ink-muted">
                     {stockLabel(product)}
+                  </td>
+                  <td className="whitespace-nowrap px-4 py-3 text-right">
+                    <Link
+                      href={`/admin/products/${product.id.split("/").pop()}`}
+                      className="text-crimson-300 underline-offset-4 hover:text-crimson-200 hover:underline"
+                      aria-label={`Edit ${product.title}`}
+                    >
+                      Edit
+                    </Link>
                   </td>
                 </tr>
               );

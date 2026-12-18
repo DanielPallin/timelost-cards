@@ -183,3 +183,53 @@ export async function getAdminCatalog(): Promise<AdminCatalog> {
 
   return { currencyCode, products, truncated };
 }
+
+// ---------------------------------------------------------------------------
+// One product (for the edit page) and the categories already in use
+// ---------------------------------------------------------------------------
+
+export interface AdminProductDetails {
+  id: string;
+  title: string;
+  handle: string;
+  productType: string;
+  tags: string[];
+  status: string; // ACTIVE | DRAFT | ARCHIVED
+}
+
+const PRODUCT_QUERY = `
+  query AdminProduct($id: ID!) {
+    product(id: $id) {
+      id
+      title
+      handle
+      productType
+      tags
+      status
+    }
+  }
+`;
+
+/** Null when Shopify has no product with this id. */
+export async function getAdminProduct(id: string): Promise<AdminProductDetails | null> {
+  const data = await shopifyAdminFetch<{ product: AdminProductDetails | null }>(PRODUCT_QUERY, { id });
+  return data.product;
+}
+
+const PRODUCT_TYPES_QUERY = `
+  query ProductTypes {
+    productTypes(first: 250) {
+      nodes
+    }
+  }
+`;
+
+/** Categories already used in the store, for the suggestions in the edit form. Empty if the lookup fails. */
+export async function getProductTypes(): Promise<string[]> {
+  try {
+    const data = await shopifyAdminFetch<{ productTypes: { nodes: string[] } }>(PRODUCT_TYPES_QUERY, {});
+    return data.productTypes.nodes.filter((type) => type.trim() !== "").sort((a, b) => a.localeCompare(b));
+  } catch {
+    return [];
+  }
+}
