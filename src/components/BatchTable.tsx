@@ -149,7 +149,7 @@ export function BatchTable({ products, currencyCode }: BatchTableProps) {
 
   return (
     <>
-      <div className="overflow-x-auto rounded-card border border-line bg-surface">
+      <div className="relative overflow-x-auto rounded-card border border-line bg-surface">
         <table className="w-full min-w-[44rem] text-left text-sm">
           <caption className="sr-only">All products in the store. Tick the ones to change.</caption>
           <thead>
@@ -361,7 +361,7 @@ export function BatchTable({ products, currencyCode }: BatchTableProps) {
                 </span>{" "}
                 can&apos;t be changed
               </p>
-              <div className="overflow-x-auto rounded-card border border-line">
+              <div className="relative overflow-x-auto rounded-card border border-line">
                 <table className="w-full min-w-[36rem] text-left text-sm">
                   <caption className="sr-only">Preview of the price change</caption>
                   <thead>
